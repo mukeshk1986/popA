@@ -14,7 +14,7 @@ target_schema: "{plan_name}transformation"
 # src_file_dir: /Volumes/pop_{env}/volumes/bhi-pop-{env}-datalake-{plan_name}inbox-us-east-1
 
 # without volume 
-src_file_dir: /Volumes/pop_{env}/ingestion/ingestion/src/
+src_file_dir: /Volumes/pop_{env}/ingestion/ingestion/
 
 # Base for all files lookups
 ingestion_file_dir: /Volumes/pop_{env}/{plan_name}ingestion/ingestion/src_files

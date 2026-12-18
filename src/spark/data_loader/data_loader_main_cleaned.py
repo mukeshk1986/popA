@@ -1,8 +1,7 @@
 # Databricks notebook source
 # /// script
 # [tool.databricks.environment]
-# base_environment = "databricks_ai_v5"
-# environment_version = "5"
+# environment_version = "6"
 # ///
 # MAGIC %md
 # MAGIC # Data Loader - Ingestion Launcher
@@ -10,7 +9,7 @@
 # MAGIC **Widgets (parameters)**
 # MAGIC - `env`: Config environment (DEV, QA, STG, PROD)
 # MAGIC - `plan_name`: Run label; also used to resolve plan-specific schemas and volumes
-# MAGIC - `ingestion_tables`: Comma-separated list of files to process (blank = all configured files)
+# MAGIC - `ingestion_tables`: Comma-separated list of files to process (blank = all configured files) facility_detail,facility_diag,facility_header,member,member_enrollment,professional,professional_diag,pharmacy,location,provider
 # MAGIC - `incl_supplemental_src`: Comma-separated list of contract IDs used to filter supplemental (MMR / MAO_004) records (blank = all contracts)
 # MAGIC - `supp_source_load_month` / `supp_source_load_year`: Source load period used to filter supplemental Delta Share records
 
@@ -36,7 +35,13 @@ dbutils.widgets.text("supp_source_load_year", str(current_year), "Supplemental S
 
 # COMMAND ----------
 
+import sys
 import time
+
+repo_root = "/Workspace/Users/mukeshkmgs1986@gmail.com/popA"
+if repo_root not in sys.path:
+    sys.path.insert(0, repo_root)
+
 from pyspark.sql.types import (
     StructType, StructField, StringType, LongType, IntegerType, BooleanType, TimestampType
 )
@@ -384,3 +389,6 @@ if file_failures:
 else:
     logger.info("🎉 No table processing failures.")
     logger.info("=" * 80)
+
+
+

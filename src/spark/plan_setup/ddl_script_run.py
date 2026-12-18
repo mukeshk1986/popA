@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 import sys
 sys.dont_write_bytecode = True
 
@@ -17,6 +21,7 @@ dbutils.widgets.dropdown("env", "DEV", ["DEV", "QA", "STG", "PROD"])
 dbutils.widgets.text("plan_name", "")
 dbutils.widgets.text("plan_onboarding_reference_schema", "")
 dbutils.widgets.text("plan_onboarding_schema_list", "")
+# ingestion,transformation_curation
 
 # COMMAND ----------
 
@@ -119,7 +124,7 @@ catalog = config["catalog"]
 
 # Workaround: config_plan_setup has a bug where it doesn't construct full DDL file paths
 # Build the paths manually and call run_ddl directly
-repo_root = "/Workspace/Repos/DEV/popA"
+repo_root = "/Workspace/Users/mukeshkmgs1986@gmail.com/popA"
 ddl_base_path = os.path.join(repo_root, "src/sql/ddl")
 
 ddl_groups = {
@@ -133,7 +138,7 @@ ddl_groups = {
 
 reference_schema_values = {"ma": "ma_reference", "aca": "aca_reference"}
 ma_dashboard_schema_values = {"ma_dashboard": "ma_dashboard_reference"}
-print(reference_schema_values[reference_schema_raw])
+print(ref_schema)
 
 ddl_files = []
 for schema_name in schema_list:
@@ -163,7 +168,7 @@ def run_ddl_fixed(spark, sql_file_path, catalog, ref_schema, gap_schema_curation
     with open(sql_file_path) as f:
         sql_template = f.read()
     
-    sql_rendered = sql_template.replace("${catalog}", catalog).replace("${gap_schema_curation_supp}", gap_schema_curation_supp).replace("${gap_schema_curation}", gap_schema_curation).replace("${schema_curation}", schema_curation).replace("${schema_transformation}", schema_transformation).replace("${env_bucket}", env_bucket).replace("${schema_ingestion}", schema_ingestion).replace("${schema_plan_name}", v_schema_plan_name).replace("${schema_monitoring}", schema_monitoring).replace("${ma_dashboard_reference_schema}", ma_dashboard_ref_schema).replace("${schema_reference}", reference_schema_values[reference_schema_raw]).replace("${sam_work_schema}", sam_work_schema).replace("${sam_result_schema}", sam_result_schema).replace("${sam_stage_schema}", sam_stage_schema).replace("${sam_ref_schema}", sam_ref_schema).replace("${schema_curation_supp}", schema_curation_supp).replace("${schema_list}", schema_list).replace("${catalog}", catalog)
+    sql_rendered = sql_template.replace("${catalog}", catalog).replace("${gap_schema_curation_supp}", gap_schema_curation_supp).replace("${gap_schema_curation}", gap_schema_curation).replace("${schema_curation}", schema_curation).replace("${schema_transformation}", schema_transformation).replace("${env_bucket}", env_bucket).replace("${schema_ingestion}", schema_ingestion).replace("${schema_plan_name}", v_schema_plan_name).replace("${schema_monitoring}", schema_monitoring).replace("${ma_dashboard_reference_schema}", ma_dashboard_ref_schema).replace("${ma_dashboard_schema}", "ma_dashboard").replace("${schema_reference}", ref_schema).replace("${sam_work_schema}", sam_work_schema).replace("${sam_result_schema}", sam_result_schema).replace("${sam_stage_schema}", sam_stage_schema).replace("${sam_ref_schema}", sam_ref_schema).replace("${schema_curation_supp}", schema_curation_supp).replace("${schema_list}", schema_list).replace("${catalog}", catalog)
     
     # Fix VARCHAR() syntax error - replace with STRING
     sql_rendered = re.sub(r'VARCHAR\(\s*\)', 'STRING', sql_rendered)
@@ -243,7 +248,7 @@ import re
 
 logger.info("Starting table creation with DDL execution...")
 
-repo_root = "/Workspace/Repos/DEV/popA"
+repo_root = "/Workspace/Users/mukeshkmgs1986@gmail.com/popA"
 ddl_base_path = os.path.join(repo_root, "src/sql/ddl")
 
 ddl_groups = {
@@ -283,7 +288,7 @@ def run_ddl_fixed(spark, sql_file_path, catalog, ref_schema, gap_schema_curation
     with open(sql_file_path) as f:
         sql_template = f.read()
     
-    sql_rendered = sql_template.replace("${catalog}", catalog).replace("${gap_schema_curation_supp}", gap_schema_curation_supp).replace("${gap_schema_curation}", gap_schema_curation).replace("${schema_curation}", schema_curation).replace("${schema_transformation}", schema_transformation).replace("${env_bucket}", env_bucket).replace("${schema_ingestion}", schema_ingestion).replace("${schema_plan_name}", v_schema_plan_name).replace("${schema_monitoring}", schema_monitoring).replace("${ma_dashboard_reference_schema}", ma_dashboard_ref_schema).replace("${schema_reference}", reference_schema_value).replace("${sam_work_schema}", sam_work_schema).replace("${sam_result_schema}", sam_result_schema).replace("${sam_stage_schema}", sam_stage_schema).replace("${sam_ref_schema}", sam_ref_schema).replace("${schema_curation_supp}", schema_curation_supp).replace("${schema_list}", schema_list)
+    sql_rendered = sql_template.replace("${catalog}", catalog).replace("${gap_schema_curation_supp}", gap_schema_curation_supp).replace("${gap_schema_curation}", gap_schema_curation).replace("${schema_curation}", schema_curation).replace("${schema_transformation}", schema_transformation).replace("${env_bucket}", env_bucket).replace("${schema_ingestion}", schema_ingestion).replace("${schema_plan_name}", v_schema_plan_name).replace("${schema_monitoring}", schema_monitoring).replace("${ma_dashboard_reference_schema}", ma_dashboard_ref_schema).replace("${ma_dashboard_schema}", "ma_dashboard").replace("${schema_reference}", reference_schema_value).replace("${sam_work_schema}", sam_work_schema).replace("${sam_result_schema}", sam_result_schema).replace("${sam_stage_schema}", sam_stage_schema).replace("${sam_ref_schema}", sam_ref_schema).replace("${schema_curation_supp}", schema_curation_supp).replace("${schema_list}", schema_list)
     
     sql_rendered = re.sub(r'VARCHAR\(\s*\)', 'STRING', sql_rendered)
     
@@ -361,7 +366,7 @@ if plan_name:
     WHERE volume_name = '{volume_name}' and volume_catalog = '{catalog}' and volume_schema = '{volume_schema}'
     """).first()
 
-    if not volume_row or not volume_row.storage_location:
+    if not volume_row or not hasattr(volume_row, 'storage_location') or not volume_row.storage_location:
         raise ValueError(
             f"Ingestion volume not found for catalog={catalog}, schema={volume_schema}, volume={volume_name}."
         )
@@ -380,3 +385,6 @@ else:
     logger.info(
         "Skipping ingestion volume folder setup because plan_name is empty."
     )
+
+
+

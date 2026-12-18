@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # INGESTION TO TRANSFORMATION - Data Standardization and Transformation Pipeline
 
 # COMMAND ----------
@@ -6,6 +10,7 @@
 # Define Notebook Widgets for user input
 dbutils.widgets.dropdown("src", "DEV", ["DEV", "QA", "STG", "PROD"], "Environment")
 dbutils.widgets.text("transformation_tables", "member", "Transformation Tables (comma-separated)")
+# member,provider,location,professional,facility,pharmacy
 dbutils.widgets.dropdown("historical_flags", "Y", ["Y", "N"], "Include Historical Data")
 
 from datetime import datetime
@@ -38,7 +43,7 @@ sys.path.insert(0, '/Workspace/Repos/DEV/popA')
 from src.spark.helpers.config_util import get_config_yaml
 from src.spark.helpers.logger_util import get_logger
 from src.spark.helpers.generic_util import execute_sql_file
-from src.spark.data_standardization.data_standardization_helpers import execute_transformation_script
+from src.spark.data_standardization.data_standardization_helper import execute_transformation_script
 
 # Initialize logger
 logger = get_logger("ingestion_to_transformation", "Notebook started")
@@ -80,11 +85,11 @@ try:
     # Load configuration from YAML files
     logger.info("\n📂 Loading configuration files...")
 
-    config = get_config_yaml("config/constants/data_loader_config.yaml")
-    col_map_config = get_config_yaml("config/sql/file_read_meta.yaml")
+    config = get_config_yaml("../../../config/constants/data_loader_config.yaml")
+    col_map_config = get_config_yaml("../../../config/sql/file_read_meta.yaml")
 
     # Extract configuration values
-    catalog = config.get("catalog", "bhi_popA")
+    catalog = config.get("catalog", "bhi_popA").format(env=environment)
     schema_ingestion = config.get("schema_ingestion", "ingestion")
     gap_schema_transformation = config.get("gap_schema_transformation", "transformation")
     reference_schema = config.get("reference_schema", "reference")
@@ -160,7 +165,7 @@ except Exception as e:
 
 try:
     # Define SQL directory path
-    sql_directory = "src/spark/data_standardization/ingestion_to_transformation_sql"
+    sql_directory = "ingestion_to_transformation_sql"
 
     logger.info("\n⚡ EXECUTING SQL TRANSFORMATIONS")
     logger.info("=" * 80)
@@ -173,15 +178,20 @@ try:
 
             # Execute the transformation script
             execute_transformation_script(
-                script_name=script_name,
-                replacement_map=replacements,
+                script_name=script_name.removesuffix(".sql"),
+                historical_flag=historical_flag,
                 catalog=catalog,
                 schema_ingestion=schema_ingestion,
-                schema_transformation=gap_schema_transformation,
-                schema_reference=reference_schema,
+                gap_schema_transformation=gap_schema_transformation,
+                replacements={
+                    **replacements,
+                    "${CURRENT_USER}": f"'{account_name}'",
+                    "${SOURCE_LOAD_MONTH}": f"'{year_month}'",
+                    "${CURRENT_YEAR}": selected_year,
+                    "${CURRENT_MONTH}": selected_month,
+                },
                 sql_directory=sql_directory,
-                historical_flag=historical_flag,
-                logger=logger
+                spark=spark
             )
 
             logger.info(f"✅ {table_name} transformation completed successfully")
@@ -273,3 +283,7 @@ def validate_member_data(catalog, schema, logger):
 
 # Uncomment to run validation:
 # validate_member_data(catalog, gap_schema_transformation, logger)
+
+
+
+

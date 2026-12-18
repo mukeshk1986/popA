@@ -78,9 +78,7 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_member_enrollment (
     UPDATED_BY STRING, VALIDATED_TIMESTAMP TIMESTAMP)
 USING DELTA
 TBLPROPERTIES(
-    'delta.columnMapping.mode' = 'name',
-    'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg')
+    'delta.columnMapping.mode' = 'name')
     PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_facility_detail (
@@ -90,8 +88,7 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_facility_detail (
     SERV_FROM_DT STRING, SERV_END_DT STRING, ALLWD_AMT STRING, PMT_AMT STRING,
     SOURCE_LOAD_MONTH STRING, CREATED_DATE TIMESTAMP, CREATED_BY STRING, UPDATED_DATE TIMESTAMP,
     UPDATED_BY STRING, VALIDATED_TIMESTAMP TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name', 'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg') PARTITIONED BY (SOURCE_LOAD_MONTH);
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name' ) PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_facility_diag (
     CLM_ID_CD STRING, ADJ_SEQ_NUM STRING, HOME_PLAN_ID_CD STRING, DIAG_TYPE_CD STRING,
@@ -99,9 +96,8 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_facility_diag (
     CREATED_DATE TIMESTAMP, CREATED_BY STRING, UPDATED_DATE TIMESTAMP, UPDATED_BY STRING,
     VALIDATED_TIMESTAMP TIMESTAMP)
 USING DELTA TBLPROPERTIES(
-    'delta.columnMapping.mode' = 'name',
-    'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg')
+    'delta.columnMapping.mode' = 'name'
+    )
 PARTITIONED BY (SOURCE_LOAD_MONTH)
 ;
 
@@ -122,8 +118,8 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_facility_header (
     ADJDCT_DT STRING, MA_PROV_TYPE STRING, DRG_CD STRING, SOURCE_LOAD_MONTH STRING,
     CREATED_DATE TIMESTAMP, CREATED_BY STRING, UPDATED_DATE TIMESTAMP, UPDATED_BY STRING,
     VALIDATED_TIMESTAMP TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name',
-    'delta.enableIcebergCompatV2' = 'true', 'delta.universalFormat.enabledFormats' = 'iceberg')
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name'
+    )
 PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_professional (
@@ -142,9 +138,8 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_professional (
     UPDATED_BY STRING, VALIDATED_TIMESTAMP TIMESTAMP)
 USING DELTA
 TBLPROPERTIES(
-    'delta.columnMapping.mode' = 'name',
-    'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg')
+    'delta.columnMapping.mode' = 'name'
+    )
 PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_professional_diag (
@@ -153,8 +148,7 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_professional_diag (
     CREATED_DATE TIMESTAMP, CREATED_BY STRING, UPDATED_DATE TIMESTAMP, UPDATED_BY STRING,
     VALIDATED_TIMESTAMP TIMESTAMP)
 USING DELTA
-TBLPROPERTIES( 'delta.columnMapping.mode' = 'name', 'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg')PARTITIONED BY (SOURCE_LOAD_MONTH);
+TBLPROPERTIES( 'delta.columnMapping.mode' = 'name' )PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_pharmacy (
     ISSUER_ID STRING,
@@ -202,8 +196,7 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_pharmacy (
     UPDATED_BY STRING,
     VALIDATED_TIMESTAMP TIMESTAMP)
 USING DELTA
-TBLPROPERTIES( 'delta.columnMapping.mode' = 'name', 'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg')PARTITIONED BY (SOURCE_LOAD_MONTH);
+TBLPROPERTIES( 'delta.columnMapping.mode' = 'name' )PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_health_events (
     HOME_PLAN_ID_CD STRING, MEMB_ID_CD STRING, PROGRAM_ID STRING, EVENT_ID STRING,
@@ -211,8 +204,8 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_health_events (
     PROG_END_DT STRING, RECORD_ID STRING, RECORD_SUB_ID STRING, PERCENT_WEIGHT STRING,
     SOURCE_LOAD_MONTH STRING, CREATED_DATE TIMESTAMP, CREATED_BY STRING, UPDATED_DATE TIMESTAMP,
     UPDATED_BY STRING, VALIDATED_TIMESTAMP TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name',
-    'delta.enableIcebergCompatV2' = 'true', 'delta.universalFormat.enabledFormats' = 'iceberg')
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name'
+    )
 PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_provider (
@@ -229,8 +222,7 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_provider (
     PROV_ARRANGEMENT_NM_2 STRING, PROV_ARRANGEMENT_TYPE_CD_2 STRING, PROV_ARRANGEMENT_START_DT_2 STRING, PROV_ARRANGEMENT_END_DT_2 STRING,
     PROV_TAXONOMY_CD STRING, MEDICARE_PROV_ID STRING, SOURCE_LOAD_MONTH STRING, CREATED_DATE TIMESTAMP,
     CREATED_BY STRING, UPDATED_DATE TIMESTAMP, UPDATED_BY STRING, VALIDATED_TIMESTAMP TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name', 'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg') PARTITIONED BY (SOURCE_LOAD_MONTH);
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name' ) PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_location (
     HOME_PLAN_ID_CD STRING, BILL_PROV_ID STRING, LOCATION_ID STRING, LOCATION_ADDRESS_ID STRING,
@@ -241,16 +233,15 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_location (
     SEG7_ID STRING, SEG8_ID STRING, SEG9_ID STRING, SEG10_ID STRING,
     SOURCE_LOAD_MONTH STRING, CREATED_DATE TIMESTAMP, CREATED_BY STRING, UPDATED_DATE TIMESTAMP,
     UPDATED_BY STRING, VALIDATED_TIMESTAMP TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name', 'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg') PARTITIONED BY (SOURCE_LOAD_MONTH);
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name' ) PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_designated_provider (
     MEMB_ID_CD STRING, PROV_ID STRING, HOME_PLAN_ID_CD STRING, START_DATE STRING,
     END_DATE STRING, PROV_ARRANGEMENT_PROGRAM_ID STRING, SEG1_ID STRING, SEG2_ID STRING,
     SOURCE_LOAD_MONTH STRING, CREATED_DATE TIMESTAMP, CREATED_BY STRING, UPDATED_DATE TIMESTAMP,
     UPDATED_BY STRING, VALIDATED_TIMESTAMP TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name',
-    'delta.enableIcebergCompatV2' = 'true', 'delta.universalFormat.enabledFormats' = 'iceberg')
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name'
+    )
 PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_quality_events (
@@ -258,8 +249,7 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_quality_events (
     EVENT_PROV_ID_CD STRING, CLM_ID_CD STRING, CLM_LN_NUM STRING, TRCBLT_FIELD_CD STRING,
     SOURCE_LOAD_MONTH STRING, CREATED_DATE TIMESTAMP, CREATED_BY STRING, UPDATED_DATE TIMESTAMP,
     UPDATED_BY STRING, VALIDATED_TIMESTAMP TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name', 'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg')PARTITIONED BY (SOURCE_LOAD_MONTH);
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name' )PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_lab (
     HOME_PLAN_ID_CD STRING, MEMB_ID_CD STRING, CLM_ID_CD STRING, LOINC_CD STRING,
@@ -268,8 +258,7 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_lab (
     ORDERING_PROV_NM_LAST STRING, ORDERING_PROV_NM_FIRST STRING, ORDERING_PROV_ZIP STRING, SOURCE_LOAD_MONTH STRING,
     CREATED_DATE TIMESTAMP, CREATED_BY STRING, UPDATED_DATE TIMESTAMP, UPDATED_BY STRING,
     VALIDATED_TIMESTAMP TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name', 'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg') PARTITIONED BY (SOURCE_LOAD_MONTH);
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name' ) PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_mmr(
     CONTRACT_NUMBER STRING, RUN_DATE STRING, PAYMENT_DATE STRING, BENEFICIARY_ID STRING,
@@ -297,8 +286,8 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_mmr(
     SOURCE_LOAD_MONTH STRING, DATA_CYCLE_ID STRING, HOME_PLAN_ID STRING, SUBM_BID STRING,
     PROCESS_IND_YN VARCHAR(2) DEFAULT 'N', CREATED_DATE TIMESTAMP, CREATED_BY STRING, UPDATED_DATE TIMESTAMP, UPDATED_BY STRING,
     VALIDATED_TIMESTAMP TIMESTAMP)
-USING delta TBLPROPERTIES( 'delta.columnMapping.mode' = 'name', 'delta.enableIcebergCompatV2' = 'true',
-    'delta.feature.allowColumnDefaults' = 'supported', 'delta.universalFormat.enabledFormats' = 'iceberg')
+USING delta TBLPROPERTIES( 'delta.columnMapping.mode' = 'name' ,
+    'delta.feature.allowColumnDefaults' = 'supported')
 PARTITIONED BY (SOURCE_LOAD_MONTH);
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_medicare_mao_header (
@@ -306,15 +295,15 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_medicare_mao_header
     REPORT_DESC STRING, SUB_FILE_TYPE STRING, PHASE STRING, VERSION STRING,
     PLAN_NAME STRING, SOURCE_LOAD_MONTH STRING, CREATED_BY STRING, CREATED_DATE TIMESTAMP,
     UPDATED_BY STRING, UPDATED_DATE TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name',
-    'delta.enableIcebergCompatV2' = 'true', 'delta.universalFormat.enabledFormats' = 'iceberg');
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name'
+    );
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_medicare_mao_trailer (
     RECORD_TYPE STRING, REPORT_ID STRING, CONTRACT_ID STRING, NUMRECS STRING,
     PLAN_NAME STRING, SOURCE_LOAD_MONTH STRING, CREATED_DATE TIMESTAMP, CREATED_BY STRING,
     UPDATED_BY STRING, UPDATED_DATE TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name',
-    'delta.enableIcebergCompatV2' = 'true', 'delta.universalFormat.enabledFormats' = 'iceberg');
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name'
+    );
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_medicare_mao (
     RECORD_TYPE STRING, REPORT_ID STRING, CONTRACT_ID STRING, MBI STRING,
@@ -343,19 +332,18 @@ CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_medicare_mao (
     SOURCE_LOAD_MONTH STRING, DATA_CYCLE_ID STRING, HOME_PLAN_ID STRING, SUBM_BID STRING,
     PROCESS_IND_YN VARCHAR(2) DEFAULT 'N', CREATED_BY STRING, CREATED_DATE TIMESTAMP, UPDATED_BY STRING,
     UPDATED_DATE TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name', 'delta.enableIcebergCompatV2' = 'true',
-    'delta.feature.allowColumnDefaults' = 'supported', 'delta.universalFormat.enabledFormats' = 'iceberg');
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name' ,
+    'delta.feature.allowColumnDefaults' = 'supported');
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_medicare_mor_partc_header (
     FID STRING NOT NULL, RECORD_TYPE_CODE STRING NOT NULL, CONTRACT_NUMBER STRING NOT NULL, RUN_DATE STRING,
     PAYMENT_YEAR_MONTH STRING, PLAN_NAME STRING, SOURCE_LOAD_MONTH STRING, CREATED_BY STRING,
     CREATED_DATE TIMESTAMP, UPDATED_BY STRING, UPDATED_DATE TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name', 'delta.enableIcebergCompatV2' = 'true',
-    'delta.universalFormat.enabledFormats' = 'iceberg');
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name' );
 
 CREATE OR REPLACE TABLE ${catalog}.${schema_ingestion}.stage_medicare_mor_partc_trailer (
     FID STRING NOT NULL, RECORD_TYPE_CODE STRING NOT NULL, CONTRACT_NUMBER STRING NOT NULL, TOTAL_RECORD_COUNT STRING NOT NULL,
     PLAN_NAME STRING, SOURCE_LOAD_MONTH STRING, CREATED_BY STRING, CREATED_DATE TIMESTAMP,
     UPDATED_BY STRING, UPDATED_DATE TIMESTAMP)
-USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name',
-    'delta.enableIcebergCompatV2' = 'true', 'delta.universalFormat.enabledFormats' = 'iceberg');
+USING DELTA TBLPROPERTIES( 'delta.columnMapping.mode' = 'name'
+    );

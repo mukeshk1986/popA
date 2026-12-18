@@ -21,7 +21,7 @@ from src.spark.helpers.config_util import get_config_yaml
 from src.spark.helpers.logger_util import get_logger
 
 logger = get_logger("Dataloader_util", "Logger initialized")
-schema_config = get_config_yaml("/Workspace/Repos/DEV/popA/config/constants/expected_schema.yaml")
+schema_config = get_config_yaml("/Workspace/Users/mukeshkmgs1986@gmail.com/popA/config/constants/expected_schema.yaml")
 
 
 def trim_string_columns(df):
