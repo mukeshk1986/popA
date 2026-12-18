@@ -6,23 +6,6 @@ from pyspark.sql.functions import current_timestamp, current_user
 
 logger = get_logger()
 
-
-def execute_sql_file(spark, sql_rendered):
-    """
-    Execute the SQL statements.
-
-    Args:
-        sql_rendered (str): The SQL statement(s), separated by semicolons.
-    """
-    # Split the SQL query into individual statements
-    statements = [stmt.strip() for stmt in re.split(r';\s*', sql_rendered) if stmt.strip()]
-
-    for stmt in statements:
-        logger.info(f"Executing statement: {stmt}")
-        spark.sql(stmt)
-        print(f"Executed statement: {stmt}")
-
-
 def load_ref_data(spark, ref_data_files, load_tables, catalog, ref_schema, process_all) -> dict:
     """
     Load reference data from CSV files into ref tables.
