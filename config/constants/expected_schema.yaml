@@ -51,7 +51,7 @@ tables:
         - StructField("MBRS_PREF_CONTACT", StringType(), False)
         - StructField("MEMB_BRTH_DT", StringType(), False)
         - StructField("MEMB_GENDER_CD", StringType(), False)
-        - StructField("MEMB_CNFDT_CD", StringType(), False)
+        - StructField("MEMB_CNFDNT_CD", StringType(), False)
         - StructField("MEMB_SMOKING_STS", StringType(), False)
         - StructField("MEMB_DEATH_DT", StringType(), False)
         - StructField("SEG1_ID", StringType(), False)
