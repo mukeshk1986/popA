@@ -6,6 +6,13 @@ from pyspark.sql.functions import current_timestamp, current_user
 
 logger = get_logger()
 
+# Reference tables that belong to the MA dashboard reference schema
+# (ma_dashboard_reference). CSVs whose file stem is in this set are loaded
+# by the MA_DASHBOARD pass of load_reference_data_run; every other CSV goes
+# to ma_reference. Add the dashboard table names here.
+MA_DASHBOARD_REFERENCE_TABLE_NAMES = frozenset({
+})
+
 def execute_sql_file(spark, sql_rendered):
     """
     Execute the SQL statements.

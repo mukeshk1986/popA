@@ -552,3 +552,9 @@ MODEL_CATEGORIES:
   reference:
     description: "Reference data for MA validation"
     models: MA_REFERENCE
+
+# ================================
+# Reference Data Volume
+# ================================
+# UC volume holding the reference-data CSVs loaded by load_reference_data_run
+reference_data_volume_path: /Volumes/pop_{env}/transformation/ma_reference
