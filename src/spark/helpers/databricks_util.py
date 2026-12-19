@@ -503,14 +503,15 @@ def upsert_delta_update_columns(spark, new_data_df, table_name: str, schema: str
     """
     try:
         full_table_path = f"{schema}.{table_name}"
-        delta_table = DeltaTable.forPath(spark, full_table_path)
+        delta_table = DeltaTable.forName(spark, full_table_path)
 
-        # Build update set: exclude created_by and created_date
+        # Insert every source column, update all except created_by and created_date
         # Cache columns to avoid repeated Analyze RPCs on Spark Connect
         df_columns = new_data_df.columns
+        insert_values = {col_name: f"source.`{col_name}`" for col_name in df_columns}
         update_set = {
-            col_name: f"source.[{col_name}]"
-            for col_name in df_columns
+            col_name: value
+            for col_name, value in insert_values.items()
             if col_name.lower() not in ["created_by", "created_date"]
         }
 
@@ -518,14 +519,14 @@ def upsert_delta_update_columns(spark, new_data_df, table_name: str, schema: str
         delta_table.alias("target").merge(
             new_data_df.alias("source"),
             merge_condition
-        ).whenMatched().update(set=update_set) \
-         .whenNotMatched().insert(values={}) \
+        ).whenMatchedUpdate(set=update_set) \
+         .whenNotMatchedInsert(values=insert_values) \
          .execute()
 
         logger.info(f"Upsert completed on table [{full_table_path}]")
     except Exception as e:
         logger.error(f"Error during upsert on table [{schema}].[{table_name}]: {e}")
-        raise Exception(f"Failed to perform upsert on table [{schema}].[{table_name}]: {e}")
+        raise Exception(f"Failed to perform upsert on table [{schema}].[{table_name}]: {e}") from e
 
 # ================================================
 # Catalog Utilities (consolidated from catalog_utili.py)
