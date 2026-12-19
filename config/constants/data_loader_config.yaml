@@ -5,6 +5,7 @@
 catalog: pop_{env}
 source_schema: "{plan_name}ingestion"
 target_schema: "{plan_name}transformation"
+reference_schema: ma_reference
 
 # ================================
 # Base Directory Configuration

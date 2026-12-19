@@ -2,7 +2,7 @@
 -- These tables contain transformed and curated business data
 -- Tables are organized in alphabetical order
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.designated_primary_provider (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.designated_primary_provider (
     DESIGNATED_PRIMARY_PROVIDER_BID BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) NOT NULL,
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     MEMBER_BID BIGINT NOT NULL,
@@ -23,7 +23,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.facility_detail (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.facility_detail (
     FACILITY_BID BIGINT NOT NULL,
     CLM_ID_CD VARCHAR(50) NOT NULL,
     CLM_LN_NUM DECIMAL(3,0),
@@ -55,7 +55,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.facility_diag (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.facility_diag (
     FACILITY_BID BIGINT NOT NULL,
     CLM_ID_CD VARCHAR(50) NOT NULL,
     ADJ_SEQ_NUM DECIMAL(8,0),
@@ -76,7 +76,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.facility_header (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.facility_header (
     FACILITY_BID BIGINT NOT NULL,
     MEMBER_BID BIGINT NOT NULL,
     ISSUER_ID DECIMAL(5,0),
@@ -145,7 +145,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.health_events (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.health_events (
     HEALTH_EVENT_BID BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) NOT NULL,
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     MEMBER_BID BIGINT NOT NULL,
@@ -170,7 +170,7 @@ CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.health_events (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.lab (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.lab (
     LAB_BID BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1),
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     CLM_ID_CD VARCHAR(50) NOT NULL,
@@ -198,7 +198,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.location (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.location (
     LOCATION_BID BIGINT NOT NULL,
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     BILL_PROV_ID VARCHAR(27) NOT NULL,
@@ -238,7 +238,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.mao_id (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.mao_id (
     SUPPLEMENTAL_BID BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 9900000000000001 INCREMENT BY 1),
     MBI VARCHAR(11) NOT NULL,
     MEMBER_ID VARCHAR(2) NOT NULL,
@@ -246,7 +246,7 @@ CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.mao_id (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.medicare_mbi_xwalk (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.medicare_mbi_xwalk (
     MBI VARCHAR(11) NOT NULL,
     MEMBER_ID BIGINT NOT NULL,
     MEMB_ID_CD VARCHAR(22),
@@ -259,7 +259,7 @@ CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.medicare_mbi_xwa
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.medicare_mor_part1_type0 (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.medicare_mor_part1_type0 (
     MBI VARCHAR(11) NOT NULL,
     MEMBER_ID BIGINT NOT NULL,
     MEMB_ID_CD VARCHAR(22),
@@ -275,7 +275,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name',
     'delta.enableIcebergCompatV2' = 'true');
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.medicare_mor_part1_type2 (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.medicare_mor_part1_type2 (
     MBI VARCHAR(11) NOT NULL,
     MEMBER_ID BIGINT NOT NULL,
     MEMB_ID_CD VARCHAR(22),
@@ -288,7 +288,7 @@ CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.medicare_mor_par
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.member (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.member (
     MEMBER_BID BIGINT NOT NULL,
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     MEMB_ID_CD VARCHAR(22) NOT NULL,
@@ -334,7 +334,7 @@ CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.member (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.member_enrollment (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.member_enrollment (
     MEMB_ELIG_BID BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) NOT NULL,
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     TRCBLT_FIELD_CD VARCHAR(10) NOT NULL,
@@ -372,8 +372,8 @@ CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.member_enrollmen
     CD_BNFT_IND CHAR(1) NOT NULL,
     DNT_BNFT_IND CHAR(1) NOT NULL,
     POP_ID VARCHAR(2) NOT NULL,
-    EXCH_IND CHAR(1) NOT NULL,
-    RATING_AREA VARCHAR(15) NOT NULL,
+    EXCH_IND CHAR(2) NOT NULL,
+    RATING_AREA VARCHAR(15) ,
     PREM_AMT DECIMAL(8,2) NOT NULL,
     CSR_INDICATOR VARCHAR(2) NOT NULL,
     METAL VARCHAR(12) NOT NULL,
@@ -413,7 +413,7 @@ USING DELTA
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.member_enrollment_history (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.member_enrollment_history (
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     MEMBER_BID BIGINT,
     MEMB_ID_CD VARCHAR(22) NOT NULL,
@@ -438,7 +438,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.pharmacy (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.pharmacy (
     PHARMACY_BID BIGINT NOT NULL,
     MEMBER_BID BIGINT NOT NULL,
     ISSUER_ID DECIMAL(5,0),
@@ -492,7 +492,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.provider (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.provider (
     PROVIDER_BID BIGINT NOT NULL,
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     PROVIDER_ID VARCHAR(27),
@@ -553,7 +553,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.quality_events (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.quality_events (
     QUALITY_EVENT_BID BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1) NOT NULL,
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     MEMBER_BID BIGINT NOT NULL,
@@ -576,7 +576,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_curation}.risk_member (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_curation}.risk_member (
     RISK_MEMBER_ID BIGINT,
     HOME_PLAN_ID_CD VARCHAR(3),
     MEMB_ID_CD VARCHAR(22),
@@ -625,7 +625,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_curation}.risk_member_diag (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_curation}.risk_member_diag (
     RISK_MEMBER_ID BIGINT,
     HOME_PLAN_ID_CD VARCHAR(3),
     MEMB_ID_CD VARCHAR(22),
@@ -657,7 +657,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_curation}.risk_member_hcc (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_curation}.risk_member_hcc (
     MEMBER_BID BIGINT,
     HOME_PLAN_ID_CD VARCHAR(3),
     RISK_MODEL_YEAR INT,
@@ -701,7 +701,7 @@ TBLPROPERTIES(
 )
 PARTITIONED BY (HOME_PLAN_ID_CD,RISK_MODEL_VERSION, CYCLE_RUN);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_curation}.risk_member_hcc_summary (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_curation}.risk_member_hcc_summary (
     MEMBER_BID BIGINT,
     HOME_PLAN_ID_CD VARCHAR(3),
     RISK_MODEL_YEAR INT,
@@ -738,7 +738,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (HOME_PLAN_ID_CD,RISK_MODEL_VERSION, CYCLE_RUN);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${gap_schema_curation}.risk_member_hcc_suppressed (
+CREATE OR REPLACE TABLE  ${catalog}.${gap_schema_curation}.risk_member_hcc_suppressed (
     MEMBER_BID BIGINT NOT NULL,
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     RISK_MODEL_YEAR INT,
@@ -779,7 +779,7 @@ TBLPROPERTIES(
 )
 PARTITIONED BY (HOME_PLAN_ID_CD,RISK_MODEL_VERSION, CYCLE_RUN);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_curation}.risk_member_output (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_curation}.risk_member_output (
     RISK_MEMBER_ID BIGINT,
     HOME_PLAN_ID_CD VARCHAR(3),
     MEMB_ID_CD VARCHAR(22),
@@ -815,7 +815,7 @@ CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_curation}.risk_member_output (
 USING DELTA
 PARTITIONED BY (HOME_PLAN_ID_CD,RISK_MODEL_VERSION, YEAR_MONTH, TIME_PERIOD) ;
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${gap_schema_curation}.suspected_gaps (
+CREATE OR REPLACE TABLE  ${catalog}.${gap_schema_curation}.suspected_gaps (
     CLAIM_BID BIGINT,
     MEMBER_BID BIGINT,
     CLM_PMT_STS_CD VARCHAR(1),
@@ -857,7 +857,7 @@ USING DELTA;
 
 -- Additional tables from images 10, 11, 12
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.facility_id (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.facility_id (
     FACILITY_BID BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 1 INCREMENT BY 1),
     HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     CLM_ID_CD VARCHAR(60) NOT NULL,
@@ -870,7 +870,7 @@ USING DELTA
 TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name');
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.mao_claim_diag (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.mao_claim_diag (
     SUPPLEMENTAL_BID BIGINT NOT NULL,
     ICD_VERSION INT,
     ICN VARCHAR(20),
@@ -891,7 +891,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.mao_claims (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.mao_claims (
     SUPPLEMENTAL_BID BIGINT NOT NULL,
     MEMBER_BID BIGINT,
     REPORT_ID VARCHAR(7),
@@ -925,7 +925,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.medical_claims (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.medical_claims (
     CLAIM_BID BIGINT,
     CLM_LN_NUM DECIMAL(3,0) NOT NULL,
     VISIT_TYPE_ID SMALLINT,
@@ -982,7 +982,7 @@ TBLPROPERTIES(
     'delta.columnMapping.mode' = 'name')
 PARTITIONED BY (SOURCE_LOAD_MONTH, HOME_PLAN_ID_CD);
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_transformation}.member_id (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_transformation}.member_id (
     BID BIGINT, HOME_PLAN_ID_CD VARCHAR(3) NOT NULL,
     MEMBER_ID_CD VARCHAR(22), PERSON_ID VARCHAR(22) NOT NULL,
     CREATED_DATE TIMESTAMP, CREATED_BY VARCHAR(255), UPDATED_DATE TIMESTAMP,
