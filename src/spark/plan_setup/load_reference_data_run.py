@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 dbutils.widgets.dropdown("env", "DEV", ["DEV", "QA", "STG", "PROD"])
 dbutils.widgets.dropdown("load_reference_data_reference_schema", "BOTH", ["MA", "MA_DASHBOARD", "BOTH"])
 dbutils.widgets.text("load_reference_data_tables", "")
@@ -230,3 +234,4 @@ finally:
     end_time = time.time()
     duration = round(end_time - start_time, 2)
     logger.info(f"Reference data loading completed in {duration} seconds.")
+

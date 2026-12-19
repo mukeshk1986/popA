@@ -419,6 +419,16 @@ CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_risk_metal (
     UPDATED_BY STRING
 )
 USING DELTA;
+CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_csr (
+    CSR_ID SMALLINT NOT NULL,
+    CSR_INDICATOR STRING,
+    CSR_DESCRIPTION STRING,
+    CREATED_DATE TIMESTAMP,
+    CREATED_BY STRING,
+    UPDATED_DATE TIMESTAMP,
+    UPDATED_BY STRING
+)
+USING DELTA;
 
 CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_method_prior_year (
     LAST_DK_COVOYANCE INT NOT NULL,

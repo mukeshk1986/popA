@@ -180,7 +180,7 @@ def load_csv_to_ref_table(spark, file_path: Path, catalog: str, schema: str, log
                 sum_func(when(col(c).isNull(), lit(1)).otherwise(lit(0))).alias(c)
                 for c in non_nullable
             ]
-            null_counts = spark.sql(f"SELECT {', '.join(null_check_exprs)} FROM {full_table}").collect()[0]
+            null_counts = spark.table(full_table).select(null_check_exprs).collect()[0]
             bad_cols = [c for c in non_nullable if null_counts[c] > 0]
             if bad_cols:
                 logger.warning(
