@@ -43,7 +43,11 @@ sys.path.insert(0, '/Workspace/Repos/DEV/popA')
 from src.spark.helpers.config_util import get_config_yaml
 from src.spark.helpers.logger_util import get_logger
 from src.spark.helpers.generic_util import execute_sql_file
-from src.spark.data_standardization.data_standardization_helper import execute_transformation_script
+from src.spark.data_standardization.data_ingestion_loader import get_table_list
+from src.spark.data_standardization.data_standardization_helper import (
+    execute_transformation_script,
+    verify_member_id_populated,
+)
 
 # Initialize logger
 logger = get_logger("ingestion_to_transformation", "Notebook started")
@@ -93,6 +97,7 @@ try:
     schema_ingestion = config.get("schema_ingestion", "ingestion")
     gap_schema_transformation = config.get("gap_schema_transformation", "transformation")
     reference_schema = config.get("reference_schema", "reference")
+    filetype = config["MAO_FILE_TYPE"]
 
     logger.info(f"✅ Configuration loaded:")
     logger.info(f"   Catalog: {catalog}")
@@ -118,11 +123,17 @@ try:
 
     replacements = {
         "${catalog}": catalog,
+        "${ingestion}": schema_ingestion,
+        "${transformation}": gap_schema_transformation,
         "${schema_ingestion}": schema_ingestion,
         "${gap_schema_transformation}": gap_schema_transformation,
         "${schema_reference}": reference_schema,
-        "${CURRENT_USER}": account_name,
-        "${SOURCE_LOAD_MONTH}": year_month,
+        "${CURRENT_USER}": f"'{account_name}'",
+        "${SOURCE_LOAD_MONTH}": f"'{year_month}'",
+        "${FileType}": f"'{filetype}'",
+        "${CURRENT_YEAR}": selected_year,
+        "${CURRENT_MONTH}": selected_month,
+        "${CURRENT_YEAR_MONTH}": f"'{year_month}'",
         "${CURRENT_TIMESTAMP}": datetime.now().isoformat()
     }
 
@@ -144,18 +155,13 @@ try:
         logger.warning("⚠️  No transformation tables specified. Exiting.")
         dbutils.notebook.exit("No transformation tables specified")
 
-    # Split comma-separated values and clean up
-    selected_tables = [t.strip() for t in v_transformation_tables.split(",")]
+    # Parse table list: PREREQUISITE_TABLES (member_id) first, then the requested tables.
+    # dict.fromkeys drops duplicates and keeps the order.
+    selected_scripts = [s for s in dict.fromkeys(get_table_list(v_transformation_tables, col_map_config)) if s]
 
-    # Map table names to SQL script files
-    sql_scripts = {}
-    for table in selected_tables:
-        script_name = f"{table}.sql"
-        sql_scripts[table] = script_name
-
-    logger.info(f"✅ Transformation scripts to execute:")
-    for table, script in sql_scripts.items():
-        logger.info(f"   - {table} → {script}")
+    logger.info(f"✅ Transformation scripts to execute, in order:")
+    for script_name in selected_scripts:
+        logger.info(f"   - {script_name}.sql")
 
 except Exception as e:
     logger.error(f"❌ Error determining transformation scripts: {str(e)}")
@@ -170,35 +176,36 @@ try:
     logger.info("\n⚡ EXECUTING SQL TRANSFORMATIONS")
     logger.info("=" * 80)
 
-    # Execute each transformation script
-    for table_name, script_name in sql_scripts.items():
+    # Execute each script
+    for script_name in selected_scripts:
         try:
-            logger.info(f"\n🔄 Processing: {table_name}")
-            logger.info(f"   Script: {script_name}")
-
-            # Execute the transformation script
+            logger.info(f"..........{script_name} Started ...")
             execute_transformation_script(
-                script_name=script_name.removesuffix(".sql"),
+                script_name=script_name,
                 historical_flag=historical_flag,
                 catalog=catalog,
                 schema_ingestion=schema_ingestion,
                 gap_schema_transformation=gap_schema_transformation,
-                replacements={
-                    **replacements,
-                    "${CURRENT_USER}": f"'{account_name}'",
-                    "${SOURCE_LOAD_MONTH}": f"'{year_month}'",
-                    "${CURRENT_YEAR}": selected_year,
-                    "${CURRENT_MONTH}": selected_month,
-                },
+                replacements=replacements,
                 sql_directory=sql_directory,
                 spark=spark
             )
 
-            logger.info(f"✅ {table_name} transformation completed successfully")
+            # Every member must have a BID before member / member_enrollment are loaded
+            if script_name == "member_id":
+                verify_member_id_populated(
+                    catalog=catalog,
+                    schema_ingestion=schema_ingestion,
+                    gap_schema_transformation=gap_schema_transformation,
+                    year_month=year_month,
+                    spark=spark
+                )
+
+            logger.info(f"..........{script_name} Completed ...")
 
         except Exception as table_error:
-            logger.error(f"❌ Error processing {table_name}: {str(table_error)}")
-            raise Exception(f"Failed to transform {table_name}: {str(table_error)}")
+            logger.error(f"❌ Error processing {script_name}: {str(table_error)}")
+            raise Exception(f"Failed to transform {script_name}: {str(table_error)}")
 
 except Exception as e:
     logger.error(f"❌ Error during SQL execution: {str(e)}")
@@ -211,7 +218,7 @@ try:
     logger.info("\n📊 VALIDATION: Checking target tables")
     logger.info("=" * 80)
 
-    for table_name in selected_tables:
+    for table_name in selected_scripts:
         try:
             table_full_name = f"{catalog}.{gap_schema_transformation}.{table_name}"
 

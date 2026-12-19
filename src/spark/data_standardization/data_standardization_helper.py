@@ -56,9 +56,60 @@ def execute_transformation_script(
         else:
             logger.info(f" {script_name} In Else Block")
 
-        execute_sql_script(script_name, sql_directory, replacements, spark)
+        # execute_sql_script returns False (does not raise) when the file is missing
+        if not execute_sql_script(script_name, sql_directory, replacements, spark):
+            raise FileNotFoundError(f"{script_name}.sql not found in {sql_directory}")
         logger.info(f"Successfully executed: {script_name}")
     except Exception as e:
         error_msg = f"Error executing script {script_name}: {str(e)}"
         logger.error(error_msg, exc_info=True)
         raise Exception(f"Failed to execute_transformation_script: {e}")
+
+
+def verify_member_id_populated(
+    catalog: str,
+    schema_ingestion: str,
+    gap_schema_transformation: str,
+    year_month: str,
+    spark,
+) -> None:
+    """Raise if any staged member for the month has no valid BID in member_id.
+
+    Stops the run before member.sql can load MEMBER_BID = 0.
+
+    Args:
+        catalog: Databricks catalog name
+        schema_ingestion: Ingestion schema name
+        gap_schema_transformation: Transformation schema name
+        year_month: Source load month in YYYY_MM format
+        spark: SparkSession object
+    """
+    row = spark.sql(f"""
+        SELECT COUNT(*) AS total, COUNT_IF(mi.person_id IS NULL) AS missing
+        FROM (
+            SELECT DISTINCT
+                TRIM(home_plan_id_cd) AS home_plan_id_cd,
+                TRIM(memb_id_cd) AS memb_id_cd,
+                TRIM(person_id_cd) AS person_id_cd
+            FROM {catalog}.{schema_ingestion}.stage_member
+            WHERE source_load_month = '{year_month}'
+        ) s
+        LEFT JOIN (
+            SELECT DISTINCT home_plan_id_cd, member_id_cd, person_id
+            FROM {catalog}.{gap_schema_transformation}.member_id
+            WHERE bid > 0
+        ) mi
+            ON mi.home_plan_id_cd = s.home_plan_id_cd
+            AND mi.member_id_cd = s.memb_id_cd
+            AND mi.person_id = s.person_id_cd
+    """).collect()[0]
+
+    if row["total"] == 0:
+        logger.warning(f"No stage_member rows found for SOURCE_LOAD_MONTH = {year_month}")
+    elif row["missing"] > 0:
+        raise ValueError(
+            f"{row['missing']} of {row['total']} members for {year_month} have no valid BID in "
+            f"{catalog}.{gap_schema_transformation}.member_id (check for rows with BID 0 or NULL)"
+        )
+    else:
+        logger.info(f"member_id check passed: all {row['total']} members have a BID")
