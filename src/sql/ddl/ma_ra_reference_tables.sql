@@ -1,6 +1,6 @@
 -- MA RA Reference Tables DDL
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.time_periods (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.time_periods (
     TIME_PERIOD BIGINT,
     BEGIN_DATE DATE,
     END_DATE DATE,
@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.time_periods (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_model (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_risk_model (
     MODEL_ID SMALLINT NOT NULL,
     MODEL_NAME STRING NOT NULL,
     PROGRAM_MODEL STRING,
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_model (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_variable (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_risk_variable (
     VARIABLE_ID INT NOT NULL,
     MODEL_ID SMALLINT NOT NULL,
     RAR_MODEL_VERSION_ID SMALLINT,
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_variable (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_variable_detail (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_risk_variable_detail (
     VARIABLE_ID INT NOT NULL,
     MODEL_ID SMALLINT NOT NULL,
     HCC_ID INT,
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_variable_deta
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_method_metadata (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_method_metadata (
     METHOD_ID SMALLINT NOT NULL,
     PROGRAM_ID INT,
     PROGRAM_MODEL STRING,
@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_method_metadata (
 USING DELTA
 PARTITIONED BY (METHOD_ID, PROGRAM_ID);
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.version_weightage_risk_year (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.version_weightage_risk_year (
     MODEL_PERIOD STRING,
     VERSION STRING,
     RAR_VERSION BIGINT,
@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.version_weightage_risk
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.adjustment_factors (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.adjustment_factors (
     VERSION STRING,
     NORMALIZATION_FACTOR DOUBLE,
     CODING_PATTERN_ADJUSTMENT DOUBLE,
@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.adjustment_factors (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.coefficient_scores (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.coefficient_scores (
     VERSION STRING,
     MODEL STRING,
     NAME STRING,
@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.coefficient_scores (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.community_model_rules (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.community_model_rules (
     MODEL STRING,
     VERSION STRING,
     CONDITION STRING,
@@ -142,7 +142,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.community_model_rules 
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.hierarchy_config (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.hierarchy_config (
     VERSION STRING,
     PARENT INT,
     CHILD STRING,
@@ -155,7 +155,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.hierarchy_config (
 USING DELTA;
 
 -- DDL for ${catalog}.${schema_reference}.icd_hcc_mapping
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.icd_hcc_mapping (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.icd_hcc_mapping (
     DIAGNOSISCODE STRING,
     DESCRIPTION STRING,
     OM8_HCC_ERRD_MODEL_CATEGORY_V21 INT,
@@ -179,7 +179,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.icd_hcc_mapping (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.interaction_coefficients (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.interaction_coefficients (
     MODEL STRING,
     VERSION STRING,
     INTERACTION_GROUP_PRIMARY STRING,
@@ -192,7 +192,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.interaction_coefficien
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.procedure_codes (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.procedure_codes (
     HCPCS_CPT_CODE STRING,
     DESCRIPTION STRING,
     EFFECTIVE_DATE DATE,
@@ -203,7 +203,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.procedure_codes (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_proc_qualifying (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_risk_proc_qualifying (
     CPT_AND_HCPCS_CD STRING,
     EFFECTIVE_DATE DATE,
     MA_EFFECTIVE_DATE DATE,
@@ -215,7 +215,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_proc_qualifyi
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_hcc (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_risk_hcc (
     OJ_ID INT,
     PROGRAM STRING,
     OJ_CODE STRING,
@@ -229,7 +229,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_hcc (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_subco (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_risk_subco (
     SUBCO BIGINT,
     SUBCO_DESCRIPTION STRING,
     CATEGORY_ID SMALLINT,
@@ -243,7 +243,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_subco (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_saa_model (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_saa_model (
     RAR_MODEL_VERSION_ID SMALLINT,
     RAR_MODEL_VERSION STRING,
     RAR_MODEL_YEAR SMALLINT,
@@ -257,7 +257,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_saa_model (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_visit_type_rhcc (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_visit_type_rhcc (
     VISIT_TYPE_ID SMALLINT,
     VISIT_TYPE_DESC STRING,
     RHCC_CD STRING,
@@ -271,7 +271,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_visit_type_rhcc (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_place_of_service_hob (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_place_of_service_hob (
     TYPE_OF_BILL_CD STRING,
     PLACE_OF_SERVICE STRING,
     POS_DESC STRING,
@@ -282,7 +282,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_place_of_service_h
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_chronic_condition (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_chronic_condition (
     RAR_MODEL_YEAR INT,
     RAR_MODEL_VERSION STRING,
     MODEL_VERSION STRING,
@@ -297,7 +297,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_chronic_condition 
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_bid_mapping (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_bid_mapping (
     PREFIX STRING,
     STARTING_SERIES STRING,
     CLAIM_TYPE STRING,
@@ -309,7 +309,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_bid_mapping (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_mor_health_event_confidence (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_mor_health_event_confidence (
     CHRONIC TINYINT,
     CURRENT_YEAR TINYINT,
     PRIOR_YEAR TINYINT,
@@ -321,7 +321,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_mor_health_event_c
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_home_plan (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_home_plan (
     HOME_PLAN_ID_CD STRING NOT NULL,
     HOME_PLAN_DESCRIPTION STRING,
     HOLDING_COMPANY_CODE STRING,
@@ -337,7 +337,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_home_plan (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_home_plan_contract (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_home_plan_contract (
     HOME_PLAN_ID_CD STRING NOT NULL,
     HOME_PLAN_DESCRIPTION STRING,
     CONTRACT_ID STRING NOT NULL,
@@ -353,7 +353,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_home_plan_contract
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_claim_type (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_claim_type (
     CLAIM_TP_CD STRING,
     CLAIM_TYPE_CHG STRING NOT NULL,
     CLAIM_TYPE_DESC STRING,
@@ -366,7 +366,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_claim_type (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_method_frequency (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_method_frequency (
     METHOD_ID SMALLINT NOT NULL,
     PROGRAM STRING NOT NULL,
     PROGRAM_MODEL STRING,
@@ -384,7 +384,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_method_frequency (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_method_metadata_codegroups (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_method_metadata_codegroups (
     RISK_CD INT,
     CLAIM_CD_TYPE STRING NOT NULL,
     CLAIM_CD STRING NOT NULL,
@@ -398,9 +398,10 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_method_metadata_co
 USING DELTA
 PARTITIONED BY (ICD_VER);
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_csf (
-    OBR_INDICATOR STRING NOT NULL,
-    OBR_DESCRIPTION STRING,
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_risk_csr (
+    CSR_ID INT NOT NULL,
+    CSR_INDICATOR STRING NOT NULL,
+    CSR_DESCRIPTION STRING,
     CREATED_DATE TIMESTAMP,
     CREATED_BY STRING,
     UPDATED_DATE TIMESTAMP,
@@ -408,7 +409,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_csf (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_metal (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_risk_metal (
     METAL_ID SMALLINT NOT NULL,
     METAL STRING,
     METAL_DESCRIPTION STRING,
@@ -419,7 +420,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_metal (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_method_prior_year (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_method_prior_year (
     LAST_DK_COVOYANCE INT NOT NULL,
     DK_FREQUENCY_MIN INT NOT NULL,
     DK_FREQUENCY_MAX INT,
@@ -432,7 +433,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_method_prior_year 
 USING DELTA
 PARTITIONED BY (LAST_DK_COVOYANCE);
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_type_detail (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_risk_type_detail (
     RAR_MODEL_VERSION STRING,
     RISK_TYPE_ID STRING,
     RISK_TYPE_DESC STRING,
@@ -446,7 +447,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_risk_type_detail (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_method (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_method (
     METHOD_ID SMALLINT NOT NULL,
     METHOD_DESCRIPTION STRING,
     PROGRAM STRING,
@@ -458,7 +459,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_method (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_interaction_sources (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_interaction_sources (
     RISK_MODEL_TYPE STRING,
     RISK_MODEL_VERSION STRING,
     RAR_MODEL_SEGMENT STRING,
@@ -477,7 +478,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_interaction_source
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_interaction_scores (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_interaction_scores (
     RISK_MODEL_TYPE STRING,
     RISK_MODEL_VERSION STRING,
     RAR_MODEL_SEGMENT STRING,
@@ -495,7 +496,7 @@ CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_interaction_scores
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS ${catalog}.${schema_reference}.ref_diag_chronic_condition (
+CREATE OR REPLACE TABLE  ${catalog}.${schema_reference}.ref_diag_chronic_condition (
     RAR_MODEL_YEAR INT,
     RAR_MODEL_VERSION STRING,
     OJ_CODE STRING,
