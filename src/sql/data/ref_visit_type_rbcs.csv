@@ -1,0 +1,43 @@
+VISIT_TYPE_ID,VISIT_TYPE_DESC,RBCS_CD,RBCS_FAMILY_DESC,HCPCS_CD,HCPCS_CD_ADD_DT,HCPCS_CD_END_DT
+1,Office Visit,EV001N,Office E&M - Established,99072,2020-09-08,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,99211,1992-01-01,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,99212,1992-01-01,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,99213,1992-01-01,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,99214,1992-01-01,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,99215,1992-01-01,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,G2082,2020-01-01,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,G2083,2020-01-01,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,G2086,2020-01-01,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,G2087,2020-01-01,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,G2088,2020-01-01,9999-12-31
+1,Office Visit,EV001N,Office E&M - Established,G2212,2021-01-01,9999-12-31
+1,Office Visit,EV004N,Office E&M - New,99201,1992-01-01,2020-12-31
+1,Office Visit,EV004N,Office E&M - New,99202,1992-01-01,9999-12-31
+1,Office Visit,EV004N,Office E&M - New,99203,1992-01-01,9999-12-31
+1,Office Visit,EV004N,Office E&M - New,99204,1992-01-01,9999-12-31
+1,Office Visit,EV004N,Office E&M - New,99205,1992-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99291,1992-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99292,1992-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99465,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99466,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99467,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99468,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99469,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99471,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99472,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99475,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99476,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99477,2008-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99478,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99479,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99480,2009-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99485,2013-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,99486,2013-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,G0390,2007-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,G0508,2017-01-01,9999-12-31
+2,Hospital Visit,EC010N,Critical Care E&M,G0509,2017-01-01,9999-12-31
+2,Hospital Visit,EI003N,Hospital E&M - Subsequent,99231,1992-01-01,9999-12-31
+2,Hospital Visit,EI003N,Hospital E&M - Subsequent,99232,1992-01-01,9999-12-31
+2,Hospital Visit,EI003N,Hospital E&M - Subsequent,99233,1992-01-01,9999-12-31
+2,Hospital Visit,EI003N,Hospital E&M - Subsequent,99462,2009-01-01,9999-12-31
+2,Hospital Visit,EI003N,Hospital E&M - Subsequent,G0406,2009-01-01,9999-12-31

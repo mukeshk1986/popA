@@ -197,7 +197,7 @@ def get_risk_member_versions_with_hierarchy_config(
 
     try:
         # Step 1: Get HCC MODEL_VERSION
-        hcc_model_version = read_table(spark, config_schema, "ref_set_model", None, None, True)
+        hcc_model_version = read_table(spark, config_schema, "ref_sas_model", None, None, True)
 
         # Step 2: Get COMMUNITY_MODEL
         community_model_lower = (
@@ -206,7 +206,7 @@ def get_risk_member_versions_with_hierarchy_config(
 
         # Step 3: Build and configure cross reference lookups
         left_required = ["*RISK_MODEL_TYPE", "*RISK_MODEL_VERSION", "*RISK_MODEL_YEAR"]
-        right_required = ["*PROGRAM_MODEL", "*VERSION_CODE", "BASE_MODEL_VERSION", "hcc_model_YEAR"]
+        right_required = ["*PROGRAM_MODEL", "*VERSION_CODE", "SAS_MODEL_VERSION", "SAS_MODEL_YEAR"]
 
         # Step 4: Join configurations and set model version metadata
         weightage_filter = (
