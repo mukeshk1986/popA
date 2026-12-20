@@ -474,7 +474,7 @@ def weighted_risk_score(df: DataFrame, version: str) -> DataFrame:
         weighted_df = df.withColumn(
             "WEIGHTED_RISK_SCORE",
             F.col("NORMALIZED_RISK_SCORE") *
-            F.coalesce(F.col("WEIGHT_FACTOR"), F.lit(1.0))
+            F.coalesce(F.col("WEIGHTAGE"), F.lit(1.0))
         )
 
         logger.info("Successfully calculated weighted risk scores")

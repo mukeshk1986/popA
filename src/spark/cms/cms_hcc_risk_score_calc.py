@@ -311,7 +311,7 @@ risk_member_hcc_summary = weighted_risk_score_df.select(
     col("IOD_TO_HCC_MAPPING"),
     col("COMMUNITY_MODEL_RULES"),
     col("TIME_PERIODS"),
-    col("SAE_MODEL_VERSION")
+    col("SAS_MODEL_VERSION")
 )
 
 # COMMAND ----------

@@ -211,7 +211,7 @@ def process_single_risk_year(risk_year: int) -> None:
         suppressed_current_year_hcc_codes)
 
     # Union all four status tracks (non-suppressed prior, non-suppressed current, suppressed prior, suppressed current) into one DataFrame.
-    debug_keys = ["`MEMBER_RID`", "`SAM_MODEL_VERSION`", "`HOME_PLAN_ID_CD`"]
+    debug_keys = ["`MEMBER_RID`", "`SAS_MODEL_VERSION`", "`HOME_PLAN_ID_CD`"]
     current_prior_risk_years_with_status = (
         union(non_suppressed_current_risk_year_hcc_rows_with_status)
         .union(suppressed_prior_year_row_with_status)
@@ -226,7 +226,7 @@ def process_single_risk_year(risk_year: int) -> None:
 
     # Load prior-cycle history as the most recent CYCLE_RUN per CC.
     _debug_history_window = Window.partitionBy(
-        ["`MEMBER_RID`", "`SAM_MODEL_VERSION`", "`HOME_PLAN_ID_CD`", "`RISK_YEAR`"]
+        ["`MEMBER_RID`", "`SAS_MODEL_VERSION`", "`HOME_PLAN_ID_CD`", "`RISK_YEAR`"]
     ).orderBy(F.desc("`CREATED_DATE`")).rows(F.lit(1))
 
     member_persistent_df = read_table(
@@ -247,7 +247,7 @@ def process_single_risk_year(risk_year: int) -> None:
 
     # Debug history persistence id is the most recent CYCLE_RUN per CC.
     _debug_history_window = Window.partitionBy(
-        ["`MEMBER_RID`", "`SAM_MODEL_VERSION`", "`HOME_PLAN_ID_CD`", "`RISK_YEAR`"]
+        ["`MEMBER_RID`", "`SAS_MODEL_VERSION`", "`HOME_PLAN_ID_CD`", "`RISK_YEAR`"]
     ).orderBy(F.desc("`CREATED_DATE`")).rows(F.lit(1))
 
     member_persistent_df = (
@@ -257,11 +257,11 @@ def process_single_risk_year(risk_year: int) -> None:
 
     # Include RISK_YEAR in the join so that prior-year Open Persistent rows (RISK_YEAR=2022)
     # are NOT incorrectly matched against current-year history rows (RISK_YEAR=2023).
-    persistent_join_keys = ["`MEMBER_RID`", "`SAM_MODEL_VERSION`", "`CC_CODE`", "`HOME_PLAN_ID_CD`", "`RISK_YEAR`"]
+    persistent_join_keys = ["`MEMBER_RID`", "`SAS_MODEL_VERSION`", "`CC_CODE`", "`HOME_PLAN_ID_CD`", "`RISK_YEAR`"]
 
     current_year_cc_keys = (
         df_current_cycle_hcc
-        ["`MEMBER_RID`", "`SAM_MODEL_VERSION`", "`HOME_PLAN_ID_CD`", "`CC_CODE`"]
+        ["`MEMBER_RID`", "`SAS_MODEL_VERSION`", "`HOME_PLAN_ID_CD`", "`CC_CODE`"]
         .distinct()
     )
 

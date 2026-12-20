@@ -422,7 +422,7 @@ def get_priority_between_prior_and_current_risk_year(
 
     Join keys (member-level only, NO CC_CODE):
     - MEMBER_SID
-    - SAM_MODEL_VERSION
+    - SAS_MODEL_VERSION
     - HOME_PLAN_ID_CD
     - CC_CODE
 
@@ -458,7 +458,7 @@ def get_priority_between_prior_and_current_risk_year(
     # Join prior and current on member-level keys only - NOT on CC_CODE.
     member_level_join_keys = [
         F.col("p.MEMBER_SID"),
-        F.col("p.SAM_MODEL_VERSION"),
+        F.col("p.SAS_MODEL_VERSION"),
         F.col("p.HOME_PLAN_ID_CD"),
     ]
 
@@ -467,7 +467,7 @@ def get_priority_between_prior_and_current_risk_year(
         .join(
             suppressed_prior_df.alias("sp"),
             on=[F.col("p.MEMBER_SID"),
-                F.col("p.SAM_MODEL_VERSION"),
+                F.col("p.SAS_MODEL_VERSION"),
                 F.col("p.HOME_PLAN_ID_CD")],
             how="inner"
         )
@@ -571,7 +571,7 @@ def get_priority_between_prior_risk_year_rows_with_status(
     Establish the hierarchy-based priority between ALL prior-year and ALL current-year
     CC codes.  Join keys (member-level only, CC_CODE):
     - MEMBER_BID
-    - SAM_MODEL_VERSION
+    - SAS_MODEL_VERSION
     - HOME_PLAN_ID_CD
     - CC_CODE
     """
@@ -583,7 +583,7 @@ def get_priority_between_prior_risk_year_rows_with_status(
                 current_df.alias("c"),
                 on=[
                     F.col("p.MEMBER_BID") == F.col("c.MEMBER_BID"),
-                    F.col("p.SAM_MODEL_VERSION") == F.col("c.SAM_MODEL_VERSION"),
+                    F.col("p.SAS_MODEL_VERSION") == F.col("c.SAS_MODEL_VERSION"),
                     F.col("p.HOME_PLAN_ID_CD") == F.col("c.HOME_PLAN_ID_CD"),
                     F.col("p.CC_CODE") == F.col("c.CC_CODE"),
                 ],
