@@ -207,8 +207,8 @@ USING DELTA;
 CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_reference}.ref_risk_proc_qualifying (
     CPT_AND_HCPCS_CD STRING,
     EFFECTIVE_DATE DATE,
-    MA_EFFECTIVE_DATE DATE,
-    OM8_ELIGIBILITY_FLAG STRING,
+    EXPIRATION_DATE DATE,
+    CMS_ELIGIBILITY_FLAG STRING,
     CREATED_DATE TIMESTAMP,
     CREATED_BY STRING,
     UPDATED_DATE TIMESTAMP,
@@ -273,9 +273,9 @@ CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_reference}.ref_visit_type_rbcs (
 )
 USING DELTA;
 
-CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_reference}.ref_place_of_service_hob (
+CREATE TABLE IF NOT EXISTS  ${catalog}.${schema_reference}.ref_place_of_service_tob (
     TYPE_OF_BILL_CD STRING,
-    PLACE_OF_SERVICE STRING,
+    PLACE_OF_SERVICE_CD STRING,
     POS_DESC STRING,
     CREATED_DATE TIMESTAMP,
     CREATED_BY STRING,

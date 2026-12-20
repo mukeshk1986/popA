@@ -416,14 +416,14 @@ def weighted_risk_score(
         # Join with weighting configuration
         weighted = normalized_scores.join(
             weighting_config,
-            on=["RISK_MODEL", "MODEL_VERSION"],
+            on=["MODEL", "TIME_PERIOD", "VERSION"],
             how="left"
         )
 
         # Apply weighting
         weighted = weighted.withColumn(
             "WEIGHTED_RISK_SCORE",
-            F.col("NORMALIZED_RISK_SCORE") * F.coalesce(F.col("MODEL_WEIGHT"), F.lit(1.0))
+            F.col("NORMALIZED_RISK_SCORE") * F.coalesce(F.col("WEIGHTAGE"), F.lit(1.0))
         )
 
         return weighted

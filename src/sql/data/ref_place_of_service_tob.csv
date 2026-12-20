@@ -1,0 +1,31 @@
+TYPE_OF_BILL_CD,PLACE_OF_SERVICE_CD,POS_DESC
+32,12,Home Health
+33,12,Home Health
+34,12,Home Health
+11,21,Inpatient Hospital
+12,21,Inpatient Hospital
+18,21,Inpatient Hospital
+41,21,Inpatient Hospital
+42,21,Inpatient Hospital
+13,22,Outpatient Hospital
+14,22,Outpatient Hospital
+43,22,Outpatient Hospital
+85,22,Outpatient Hospital
+83,24,Ambulatory Surgical Center
+84,25,Birthing Center
+21,31,Skilled Nursing Facility
+22,31,Skilled Nursing Facility
+23,32,Nursing Facility
+28,32,Nursing Facility
+81,34,Hospice
+82,34,Hospice
+73,49,Independent Clinic
+74,49,Independent Clinic
+79,49,Independent Clinic
+76,53,Community Mental Health Center
+65,54,Intermediate Care Facility
+66,54,Intermediate Care Facility
+75,62,Comprehensive Outpatient Rehab
+72,65,End Stage Renal Disease
+71,72,Rural Health Clinic
+OTR,99,Other / Unknown

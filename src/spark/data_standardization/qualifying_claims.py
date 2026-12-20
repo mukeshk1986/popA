@@ -37,7 +37,7 @@ import time
 
 from pyspark.sql.window import Window
 from pyspark.sql.functions import (
-    broadcast, coalesce, col, current_timestamp, lit, row_number, trim, upper, when, year
+    broadcast, coalesce, col, current_timestamp, lit, row_number, when, year
 )
 
 # Add project root to path for imports
@@ -140,7 +140,7 @@ try:
 
     risk_proc_qualify = read_table(
         spark, reference_schema, "ref_risk_proc_qualifying", None,
-        filter_condition=[col("CMS_ELIGIBILITY_FLAG") == 1, upper(trim(col("IS_ACTIVE_FLAG"))) == "Y"],
+        filter_condition=[col("CMS_ELIGIBILITY_FLAG") == 1],
         is_table_mandatory=False
     )
 
