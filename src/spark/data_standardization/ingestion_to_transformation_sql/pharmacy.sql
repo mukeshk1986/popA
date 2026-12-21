@@ -1,5 +1,273 @@
 -- Pharmacy Data Standardization SQL
--- Transforms pharmacy and prescription-related data
--- Standardizes medications, prescriptions, and pharmacy information
+-- Loads PHARMACY_ID and PHARMACY from the raw ingestion data
+-- Must run after member_id and risk_prov, which this script joins to
 
--- TODO: Add transformation logic
+-- Step 1: Populate PHARMACY_ID
+WITH pharmacy_claims AS (
+	SELECT DISTINCT
+		TRIM(HOME_PLAN_ID_CD) AS HOME_PLAN_ID_CD,
+		TRIM(CLM_ID_CD) AS CLM_ID_CD,
+		TRIM(CLM_LN_NUM) AS CLM_LN_NUM,
+		current_timestamp AS LOAD_DATE
+	FROM ${catalog}.${schema_ingestion}.STAGE_PHARMACY
+	WHERE SOURCE_LOAD_MONTH = ${SOURCE_LOAD_MONTH}
+		AND TRIM(CLM_ID_CD) != ''
+		AND CLM_ID_CD IS NOT NULL
+		AND HOME_PLAN_ID_CD IS NOT NULL
+		AND CLM_LN_NUM IS NOT NULL
+		AND LENGTH(TRIM(CLM_ID_CD)) > 0
+)
+MERGE INTO ${catalog}.${gap_schema_transformation}.PHARMACY_ID AS target
+USING pharmacy_claims AS source
+ON coalesce(target.HOME_PLAN_ID_CD, '') = coalesce(source.HOME_PLAN_ID_CD, '')
+	AND coalesce(target.CLM_ID_CD, '') = coalesce(source.CLM_ID_CD, '')
+	AND coalesce(target.CLM_LN_NUM, '') = coalesce(source.CLM_LN_NUM, '')
+WHEN NOT MATCHED THEN
+	INSERT (HOME_PLAN_ID_CD, CLM_ID_CD, CLM_LN_NUM, CREATED_DATE, CREATED_BY, UPDATED_DATE, UPDATED_BY)
+	VALUES (
+		source.HOME_PLAN_ID_CD,
+		source.CLM_ID_CD,
+		source.CLM_LN_NUM,
+		CURRENT_TIMESTAMP(),
+		${CURRENT_USER},
+		CURRENT_TIMESTAMP(),
+		${CURRENT_USER}
+	);
+
+-- Step 2: Create single comprehensive view with all logic
+CREATE OR REPLACE TEMPORARY VIEW current_batch_pharmacy AS
+SELECT
+	TRIM(id.PHARMACY_BID) AS PHARMACY_BID,
+	COALESCE(TRIM(risk.BID), '0') AS MEMBER_BID,
+	TRIM(stage.ISSUER_ID) AS ISSUER_ID,
+	TRIM(stage.PLAN_ID) AS PLAN_ID,
+	TRIM(stage.MEMB_ID_CD) AS MEMB_ID_CD,
+	TRIM(stage.AGE_YR) AS AGE_YR,
+	TRIM(stage.MEMB_GENDER_CD) AS MEMB_GENDER_CD,
+	TRIM(stage.PROD_ID_CD) AS PROD_ID_CD,
+	TRIM(stage.POP_ID) AS POP_ID,
+	TRIM(stage.CLM_ID_CD) AS CLM_ID_CD,
+	TRIM(stage.ADJ_SEQ_NUM) AS ADJ_SEQ_NUM,
+	TRIM(stage.CLM_LN_NUM) AS CLM_LN_NUM,
+	TRIM(stage.TRCBLT_FIELD_CD) AS TRCBLT_FIELD_CD,
+	TRIM(stage.HOME_PLAN_ID_CD) AS HOME_PLAN_ID_CD,
+	CASE
+		WHEN TRIM(stage.SERV_DT) RLIKE '^[0-9]{8}$'
+			THEN to_date(TRIM(stage.SERV_DT), 'yyyyMMdd')
+		WHEN TRIM(stage.SERV_DT) RLIKE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+			THEN to_date(TRIM(stage.SERV_DT), 'yyyy-MM-dd')
+		WHEN TRIM(stage.SERV_DT) RLIKE '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$'
+			THEN to_date(TRIM(stage.SERV_DT), 'M/d/yyyy')
+		ELSE NULL
+	END AS SERV_DT,
+	CASE
+		WHEN TRIM(stage.CLM_PAID_DT) RLIKE '^[0-9]{8}$'
+			THEN to_date(TRIM(stage.CLM_PAID_DT), 'yyyyMMdd')
+		WHEN TRIM(stage.CLM_PAID_DT) RLIKE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+			THEN to_date(TRIM(stage.CLM_PAID_DT), 'yyyy-MM-dd')
+		WHEN TRIM(stage.CLM_PAID_DT) RLIKE '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$'
+			THEN to_date(TRIM(stage.CLM_PAID_DT), 'M/d/yyyy')
+		ELSE NULL
+	END AS CLM_PAID_DT,
+	TRIM(stage.CLM_PMT_STS_CD) AS CLM_PMT_STS_CD,
+	TRIM(stage.BILL_PROV_ID_CD) AS BILL_PROV_ID_CD,
+	TRIM(stage.NPI_BILL_PROV_ID_CD) AS NPI_BILL_PROV_ID_CD,
+	TRIM(stage.PRSCRB_PROV_ID_CD) AS PRSCRB_PROV_ID_CD,
+	TRIM(stage.NPI_PRSCRB_PROV_ID_CD) AS NPI_PRSCRB_PROV_ID_CD,
+	TRIM(stage.PHARMACY_ID) AS PHARMACY_ID,
+	TRIM(stage.PROD_SERV_ID_CD) AS PROD_SERV_ID_CD,
+	TRIM(stage.REIMB_TP_CD) AS REIMB_TP_CD,
+	CAST(CAST(TRIM(stage.QTY_DSPNSD_VAL) AS DECIMAL(11,3))/1000 AS DECIMAL(11,3)) AS QTY_DSPNSD_VAL,
+	TRIM(stage.DAYS_SUPPLY_CNT) AS DAYS_SUPPLY_CNT,
+	-- The stage table names this column ALLOWED_AMT
+	CAST(CAST(TRIM(stage.ALLOWED_AMT) AS DECIMAL(9,2))/100 AS DECIMAL(9,2)) AS ALLWD_AMT,
+	CAST(CAST(TRIM(stage.PRDC_DED_AMT) AS DECIMAL(9,2))/100 AS DECIMAL(9,2)) AS PRDC_DED_AMT,
+	CAST(CAST(TRIM(stage.COPAY_COIN_AMT) AS DECIMAL(9,2))/100 AS DECIMAL(9,2)) AS COPAY_COIN_AMT,
+	CAST(CAST(TRIM(stage.PMT_AMT) AS DECIMAL(9,2))/100 AS DECIMAL(9,2)) AS PMT_AMT,
+	CASE WHEN TRIM(stage.VOID_IND) = 'V' THEN '1' ELSE '0' END AS VOID_IND,
+	TRIM(stage.DSPNSN_STS_CD) AS DSPNSN_STS_CD,
+	CASE
+		WHEN TRIM(stage.ADJDCT_DT) RLIKE '^[0-9]{8}$'
+			THEN to_date(TRIM(stage.ADJDCT_DT), 'yyyyMMdd')
+		WHEN TRIM(stage.ADJDCT_DT) RLIKE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+			THEN to_date(TRIM(stage.ADJDCT_DT), 'yyyy-MM-dd')
+		WHEN TRIM(stage.ADJDCT_DT) RLIKE '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$'
+			THEN to_date(TRIM(stage.ADJDCT_DT), 'M/d/yyyy')
+		ELSE NULL
+	END AS ADJDCT_DT,
+	TRIM(stage.RX_NUMBER) AS RX_NUMBER,
+	TRIM(stage.FILL_NUMBER) AS FILL_NUMBER,
+	CASE
+		WHEN TRIM(stage.PRESCRIBED_DT) RLIKE '^[0-9]{8}$'
+			THEN to_date(TRIM(stage.PRESCRIBED_DT), 'yyyyMMdd')
+		WHEN TRIM(stage.PRESCRIBED_DT) RLIKE '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+			THEN to_date(TRIM(stage.PRESCRIBED_DT), 'yyyy-MM-dd')
+		WHEN TRIM(stage.PRESCRIBED_DT) RLIKE '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$'
+			THEN to_date(TRIM(stage.PRESCRIBED_DT), 'M/d/yyyy')
+		ELSE NULL
+	END AS PRESCRIBED_DT,
+	COALESCE(TRIM(stage.MEDICARE_CVRG_CD), '') AS MEDICARE_CVRG_CD,
+	COALESCE(TRIM(stage.GENERIC_IND), 'U') AS GENERIC_IND,
+	COALESCE(TRIM(stage.SPCLT_DRUG_IND), 'U') AS SPCLT_DRUG_IND,
+	COALESCE(TRIM(stage.MAIL_ORDER_IND), 'U') AS MAIL_ORDER_IND,
+	TRIM(stage.SOURCE_LOAD_MONTH) AS SOURCE_LOAD_MONTH,
+	-- Action tracking for audit purposes only
+	CASE WHEN TRIM(existing_pharm.PHARMACY_BID) IS NOT NULL THEN 'UPDATE' ELSE 'INSERT' END AS ACTION,
+	-- Existing data for comparison
+	TRIM(existing_pharm.ADJ_SEQ_NUM) AS EXISTING_ADJ_SEQ_NUM,
+	ROW_NUMBER() OVER (
+		PARTITION BY TRIM(id.PHARMACY_BID), TRIM(stage.CLM_LN_NUM), TRIM(stage.SOURCE_LOAD_MONTH)
+		ORDER BY COALESCE(stage.UPDATED_DATE, stage.CREATED_DATE, CURRENT_TIMESTAMP()) DESC
+	) AS rn
+FROM (
+	SELECT * FROM ${catalog}.${schema_ingestion}.STAGE_PHARMACY
+	WHERE SOURCE_LOAD_MONTH = ${SOURCE_LOAD_MONTH}
+) stage
+JOIN ${catalog}.${gap_schema_transformation}.PHARMACY_ID id
+	ON id.HOME_PLAN_ID_CD = stage.HOME_PLAN_ID_CD
+	AND id.CLM_ID_CD = stage.CLM_ID_CD
+	AND id.CLM_LN_NUM = stage.CLM_LN_NUM
+-- Required provider joins
+JOIN ${catalog}.${gap_schema_transformation}.RISK_PROV bill_prov
+	ON bill_prov.HOME_PLAN_ID_CD = stage.HOME_PLAN_ID_CD
+	AND bill_prov.PROV_ID_CD = COALESCE(stage.BILL_PROV_ID_CD, '')
+JOIN ${catalog}.${gap_schema_transformation}.RISK_PROV prscrb_prov
+	ON prscrb_prov.HOME_PLAN_ID_CD = stage.HOME_PLAN_ID_CD
+	AND prscrb_prov.PROV_ID_CD = COALESCE(stage.PRSCRB_PROV_ID_CD, '')
+JOIN ${catalog}.${gap_schema_transformation}.RISK_PROV pharm_prov
+	ON pharm_prov.HOME_PLAN_ID_CD = stage.HOME_PLAN_ID_CD
+	AND pharm_prov.PROV_ID_CD = COALESCE(stage.PHARMACY_ID, '')
+-- Optional joins
+LEFT JOIN ${catalog}.${gap_schema_transformation}.MEMBER_ID risk
+	ON risk.HOME_PLAN_ID_CD = stage.HOME_PLAN_ID_CD
+	AND risk.MEMBER_ID_CD = stage.MEMB_ID_CD
+-- Join to existing data to determine INSERT vs UPDATE
+LEFT JOIN ${catalog}.${gap_schema_transformation}.PHARMACY existing_pharm
+	ON existing_pharm.PHARMACY_BID = id.PHARMACY_BID
+	AND existing_pharm.CLM_LN_NUM = stage.CLM_LN_NUM;
+
+-- Step 3: Delete from pharmacy table for claims being reprocessed
+DELETE FROM ${catalog}.${gap_schema_transformation}.PHARMACY
+WHERE TRIM(PHARMACY_BID) IN (
+	SELECT DISTINCT TRIM(PHARMACY_BID)
+	FROM current_batch_pharmacy
+	WHERE rn = 1
+		AND VOID_IND != '1'
+		AND (
+			(EXISTING_ADJ_SEQ_NUM IS NULL)
+			OR (
+				TRIM(ADJ_SEQ_NUM) > TRIM(EXISTING_ADJ_SEQ_NUM)
+				OR TRIM(ADJ_SEQ_NUM) = TRIM(EXISTING_ADJ_SEQ_NUM)
+			)
+		)
+);
+
+-- Step 4: Insert PHARMACY records
+INSERT INTO ${catalog}.${gap_schema_transformation}.PHARMACY (
+	PHARMACY_BID,
+	MEMBER_BID,
+	ISSUER_ID,
+	PLAN_ID,
+	MEMB_ID_CD,
+	AGE_YR,
+	MEMB_GENDER_CD,
+	PROD_ID_CD,
+	POP_ID,
+	CLM_ID_CD,
+	ADJ_SEQ_NUM,
+	CLM_LN_NUM,
+	TRCBLT_FIELD_CD,
+	HOME_PLAN_ID_CD,
+	SERV_DT,
+	CLM_PAID_DT,
+	CLM_PMT_STS_CD,
+	BILL_PROV_ID_CD,
+	NPI_BILL_PROV_ID_CD,
+	PRSCRB_PROV_ID_CD,
+	NPI_PRSCRB_PROV_ID_CD,
+	PHARMACY_ID,
+	PROD_SERV_ID_CD,
+	REIMB_TP_CD,
+	QTY_DSPNSD_VAL,
+	DAYS_SUPPLY_CNT,
+	ALLWD_AMT,
+	PRDC_DED_AMT,
+	COPAY_COIN_AMT,
+	PMT_AMT,
+	VOID_IND,
+	DSPNSN_STS_CD,
+	ADJDCT_DT,
+	RX_NUMBER,
+	FILL_NUMBER,
+	PRESCRIBED_DT,
+	MEDICARE_CVRG_CD,
+	GENERIC_IND,
+	SPCLT_DRUG_IND,
+	MAIL_ORDER_IND,
+	LOAD_DATE,
+	SOURCE_LOAD_MONTH,
+	CREATED_DATE,
+	CREATED_BY,
+	UPDATED_DATE,
+	UPDATED_BY
+)
+SELECT
+	PHARMACY_BID,
+	MEMBER_BID,
+	ISSUER_ID,
+	PLAN_ID,
+	MEMB_ID_CD,
+	AGE_YR,
+	MEMB_GENDER_CD,
+	PROD_ID_CD,
+	POP_ID,
+	CLM_ID_CD,
+	ADJ_SEQ_NUM,
+	CLM_LN_NUM,
+	TRCBLT_FIELD_CD,
+	HOME_PLAN_ID_CD,
+	SERV_DT,
+	CLM_PAID_DT,
+	CLM_PMT_STS_CD,
+	BILL_PROV_ID_CD,
+	NPI_BILL_PROV_ID_CD,
+	PRSCRB_PROV_ID_CD,
+	NPI_PRSCRB_PROV_ID_CD,
+	PHARMACY_ID,
+	PROD_SERV_ID_CD,
+	REIMB_TP_CD,
+	QTY_DSPNSD_VAL,
+	DAYS_SUPPLY_CNT,
+	ALLWD_AMT,
+	PRDC_DED_AMT,
+	COPAY_COIN_AMT,
+	PMT_AMT,
+	VOID_IND,
+	DSPNSN_STS_CD,
+	ADJDCT_DT,
+	RX_NUMBER,
+	FILL_NUMBER,
+	PRESCRIBED_DT,
+	MEDICARE_CVRG_CD,
+	GENERIC_IND,
+	SPCLT_DRUG_IND,
+	MAIL_ORDER_IND,
+	CURRENT_TIMESTAMP() AS LOAD_DATE,
+	SOURCE_LOAD_MONTH,
+	CASE WHEN ACTION = 'INSERT' THEN CURRENT_TIMESTAMP() ELSE CURRENT_TIMESTAMP() END AS CREATED_DATE,
+	${CURRENT_USER} AS CREATED_BY,
+	CASE WHEN ACTION = 'UPDATE' THEN CURRENT_TIMESTAMP() ELSE NULL END AS UPDATED_DATE,
+	CASE WHEN ACTION = 'UPDATE' THEN ${CURRENT_USER} ELSE NULL END AS UPDATED_BY
+FROM current_batch_pharmacy
+WHERE rn = 1
+	AND VOID_IND != '1'
+	AND (
+		(EXISTING_ADJ_SEQ_NUM IS NULL)
+		OR (
+			TRIM(ADJ_SEQ_NUM) > TRIM(EXISTING_ADJ_SEQ_NUM)
+			OR TRIM(ADJ_SEQ_NUM) = TRIM(EXISTING_ADJ_SEQ_NUM)
+		)
+	);
+
+-- Step 5: Clean up
+DROP VIEW IF EXISTS current_batch_pharmacy;
