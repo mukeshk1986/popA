@@ -218,7 +218,15 @@ try:
     logger.info("\n📊 VALIDATION: Checking target tables")
     logger.info("=" * 80)
 
-    for table_name in selected_scripts:
+    # Some scripts load tables whose names differ from the script name
+    script_target_tables = {
+        "member": ["member", "member_enrollment"],
+        "facility": ["facility_header", "facility_detail", "facility_diag"],
+        "professional": ["professional", "professional_diag"],
+    }
+    tables_to_check = [t for s in selected_scripts for t in script_target_tables.get(s, [s])]
+
+    for table_name in tables_to_check:
         try:
             table_full_name = f"{catalog}.{gap_schema_transformation}.{table_name}"
 
@@ -226,7 +234,10 @@ try:
             count_result = spark.sql(f"SELECT COUNT(*) as cnt FROM {table_full_name}").collect()
             row_count = count_result[0]["cnt"]
 
-            logger.info(f"✅ {table_name}: {row_count:,} rows")
+            if row_count == 0:
+                logger.warning(f"⚠️  {table_name}: 0 rows - check that its stage table has data for this month")
+            else:
+                logger.info(f"✅ {table_name}: {row_count:,} rows")
 
         except Exception as val_error:
             logger.warning(f"⚠️  Could not validate {table_name}: {str(val_error)}")
